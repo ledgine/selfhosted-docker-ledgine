@@ -1,0 +1,61 @@
+# The whole Cellarum stack on one machine: Postgres 16, the API and the web app.
+# Images build from sibling checkouts of cellarum-api and cellarum-app-web until they are
+# published; set CELLARUM_API_IMAGE and CELLARUM_WEB_IMAGE to use published images instead.
+name: cellarum
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cellarum
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: cellarum
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cellarum"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    image: ${CELLARUM_API_IMAGE:-cellarum-api:local}
+    build: ${CELLARUM_API_SRC:-../cellarum-api}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://cellarum:${DB_PASSWORD}@db:5432/cellarum
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
+      OIDC_EMAIL_TRUSTED: ${OIDC_EMAIL_TRUSTED:-false}
+      PLATFORM_ADMIN_SUBJECTS: ${PLATFORM_ADMIN_SUBJECTS:-[]}
+      BOOTSTRAP_API_KEY: ${BOOTSTRAP_API_KEY:-}
+      SEED_DEMO: ${SEED_DEMO:-false}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  web:
+    image: ${CELLARUM_WEB_IMAGE:-cellarum-app-web:local}
+    build: ${CELLARUM_WEB_SRC:-../cellarum-app-web}
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_URL: http://api:8000
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      AUTH_TRUST_HOST: "true"
+      AUTH_URL: ${WEB_URL:-http://localhost:3000}
+      AUTH_MICROSOFT_ENTRA_ID_ID: ${ENTRA_CLIENT_ID:-}
+      AUTH_MICROSOFT_ENTRA_ID_SECRET: ${ENTRA_CLIENT_SECRET:-}
+      AUTH_MICROSOFT_ENTRA_ID_ISSUER: ${OIDC_ISSUER:-}
+      CELLARUM_API_SCOPE: ${CELLARUM_API_SCOPE:-}
+      CELLARUM_DEV_LOGIN: ${DEV_LOGIN:-false}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+    restart: unless-stopped
+
+volumes:
+  db:
