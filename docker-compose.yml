@@ -53,6 +53,7 @@ services:
       AUTH_MICROSOFT_ENTRA_ID_ISSUER: ${OIDC_ISSUER:-}
       CELLARUM_API_SCOPE: ${CELLARUM_API_SCOPE:-}
       CELLARUM_DEV_LOGIN: ${DEV_LOGIN:-false}
+      CELLARUM_TIME_ZONE: ${TIME_ZONE:-}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3000}:3000"
     restart: unless-stopped
