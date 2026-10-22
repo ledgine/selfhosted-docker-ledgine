@@ -1,5 +1,7 @@
 # Cellarum self-hosted (Docker)
 
+[Repository wiki](wiki/README.md)
+
 The whole Cellarum stack on one machine with Docker Compose: Postgres 16, the API and the web app. The API applies its migrations when it starts.
 
 Until the images are published, Compose builds them from checkouts of `cellarum-api` and `cellarum-app-web` next to this folder. Point `CELLARUM_API_SRC` and `CELLARUM_WEB_SRC` elsewhere if they live somewhere else, or set `CELLARUM_API_IMAGE` and `CELLARUM_WEB_IMAGE` to published images.
