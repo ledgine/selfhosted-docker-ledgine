@@ -1,32 +1,33 @@
-# The whole Cellarum stack on one machine: Postgres 16, the API and the web app.
-# Images build from sibling checkouts of cellarum-api and cellarum-app-web until they are
-# published; set CELLARUM_API_IMAGE and CELLARUM_WEB_IMAGE to use published images instead.
-name: cellarum
+# The whole Ledgine stack on one machine: Postgres 16, the API and the web app.
+# Images build from sibling checkouts of ledgine-api and ledgine-app-web until they are
+# published; set LEDGINE_API_IMAGE and LEDGINE_WEB_IMAGE to use published images instead.
+# The CELLARUM_* names from before the rename still work as fallbacks.
+name: ledgine
 
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: cellarum
+      POSTGRES_USER: ${DB_USER:-cellarum}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-      POSTGRES_DB: cellarum
+      POSTGRES_DB: ${DB_NAME:-cellarum}
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cellarum"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 5s
       timeout: 5s
       retries: 20
     restart: unless-stopped
 
   api:
-    image: ${CELLARUM_API_IMAGE:-cellarum-api:local}
-    build: ${CELLARUM_API_SRC:-../cellarum-api}
+    image: ${LEDGINE_API_IMAGE:-${CELLARUM_API_IMAGE:-ledgine-api:local}}
+    build: ${LEDGINE_API_SRC:-${CELLARUM_API_SRC:-../ledgine-api}}
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+asyncpg://cellarum:${DB_PASSWORD}@db:5432/cellarum
+      DATABASE_URL: postgresql+asyncpg://${DB_USER:-cellarum}:${DB_PASSWORD}@db:5432/${DB_NAME:-cellarum}
       OIDC_ISSUER: ${OIDC_ISSUER:-}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
       OIDC_EMAIL_TRUSTED: ${OIDC_EMAIL_TRUSTED:-false}
@@ -38,8 +39,8 @@ services:
     restart: unless-stopped
 
   web:
-    image: ${CELLARUM_WEB_IMAGE:-cellarum-app-web:local}
-    build: ${CELLARUM_WEB_SRC:-../cellarum-app-web}
+    image: ${LEDGINE_WEB_IMAGE:-${CELLARUM_WEB_IMAGE:-ledgine-app-web:local}}
+    build: ${LEDGINE_WEB_SRC:-${CELLARUM_WEB_SRC:-../ledgine-app-web}}
     depends_on:
       api:
         condition: service_healthy
@@ -51,12 +52,15 @@ services:
       AUTH_MICROSOFT_ENTRA_ID_ID: ${ENTRA_CLIENT_ID:-}
       AUTH_MICROSOFT_ENTRA_ID_SECRET: ${ENTRA_CLIENT_SECRET:-}
       AUTH_MICROSOFT_ENTRA_ID_ISSUER: ${OIDC_ISSUER:-}
-      CELLARUM_API_SCOPE: ${CELLARUM_API_SCOPE:-}
+      CELLARUM_API_SCOPE: ${LEDGINE_API_SCOPE:-${CELLARUM_API_SCOPE:-}}
       CELLARUM_DEV_LOGIN: ${DEV_LOGIN:-false}
       CELLARUM_TIME_ZONE: ${TIME_ZONE:-}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3000}:3000"
     restart: unless-stopped
 
+# The volume keeps the name it had when the project was called cellarum, so existing data is
+# found again. A new install can set LEDGINE_DB_VOLUME=ledgine_db before the first start.
 volumes:
   db:
+    name: ${LEDGINE_DB_VOLUME:-cellarum_db}
