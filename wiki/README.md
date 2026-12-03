@@ -1,14 +1,14 @@
-# Cellarum Docker stack wiki
+# Ledgine Docker stack wiki
 
-The self-hosted stack runs PostgreSQL, the Cellarum API and the web app together using Docker Compose.
+The self-hosted stack runs PostgreSQL, the Ledgine API and the web app together using Docker Compose.
 
 ## Read first
 
 - [Setup and configuration](../README.md)
 - [Compose services, mounts and ports](../docker-compose.yml)
 - [Environment template](../.env.example)
-- [Cellarum API](https://github.com/cellarum/cellarum-api)
-- [Cellarum web app](https://github.com/cellarum/cellarum-app-web)
+- [Ledgine API](https://github.com/ledgine/ledgine-api)
+- [Ledgine web app](https://github.com/ledgine/ledgine-app-web)
 
 ## Architecture
 

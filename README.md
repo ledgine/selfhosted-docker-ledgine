@@ -1,10 +1,10 @@
-# Cellarum self-hosted (Docker)
+# Ledgine self-hosted (Docker)
 
 [Repository wiki](wiki/README.md)
 
-The whole Cellarum stack on one machine with Docker Compose: Postgres 16, the API and the web app. The API applies its migrations when it starts.
+The whole Ledgine stack on one machine with Docker Compose: Postgres 16, the API and the web app. The API applies its migrations when it starts.
 
-Until the images are published, Compose builds them from checkouts of `cellarum-api` and `cellarum-app-web` next to this folder. Point `CELLARUM_API_SRC` and `CELLARUM_WEB_SRC` elsewhere if they live somewhere else, or set `CELLARUM_API_IMAGE` and `CELLARUM_WEB_IMAGE` to published images.
+Until the images are published, Compose builds them from checkouts of `ledgine-api` and `ledgine-app-web` next to this folder. Point `LEDGINE_API_SRC` and `LEDGINE_WEB_SRC` elsewhere if they live somewhere else, or set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to published images.
 
 ## First run
 
@@ -34,7 +34,7 @@ Build and start everything:
 docker compose up -d --build
 ```
 
-Open http://localhost:3000 and sign in with the key. The API answers on http://localhost:8000; its contract is `openapi/v1.yaml` in cellarum-api.
+Open http://localhost:3000 and sign in with the key. The API answers on http://localhost:8000; its contract is `openapi/v1.yaml` in ledgine-api.
 
 ## Reaching it from other machines
 
@@ -42,14 +42,30 @@ The ports listen on 127.0.0.1 only. To serve other machines, put a reverse proxy
 
 ## Single sign-on
 
-Fill in the `OIDC_*`, `ENTRA_*` and `CELLARUM_API_SCOPE` settings from your identity provider's app registration, then set `DEV_LOGIN=false` and remove `BOOTSTRAP_API_KEY`. Name the first platform admins by their user id in `PLATFORM_ADMIN_SUBJECTS`, as a JSON list.
+Fill in the `OIDC_*`, `ENTRA_*` and `LEDGINE_API_SCOPE` settings from your identity provider's app registration, then set `DEV_LOGIN=false` and remove `BOOTSTRAP_API_KEY`. Name the first platform admins by their user id in `PLATFORM_ADMIN_SUBJECTS`, as a JSON list.
 
 ## Data
 
-The database lives in the `db` volume. Back it up with:
+The database lives in the `db` volume, which Docker stores as `cellarum_db` unless `LEDGINE_DB_VOLUME` says otherwise. Back it up with:
 
 ```
-docker compose exec db pg_dump -U cellarum cellarum > cellarum.sql
+docker compose exec db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ledgine.sql
 ```
 
-To load an existing Snipe-IT inventory, use the importer in cellarum-api against this stack's API.
+## Upgrading from the Cellarum names
+
+The Compose project is now called `ledgine`, so its containers and network are recreated, while the data volume keeps its old name and is found again. Stop the old stack first, without removing volumes, so the old containers do not hold the ports.
+
+```
+docker compose down
+```
+
+Then pull this version and start again.
+
+```
+docker compose up -d --build
+```
+
+The database user and name stay `cellarum` through `DB_USER` and `DB_NAME`, because they were fixed when the volume was first created. The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container itself still reads `CELLARUM_*` variables until the application adds `LEDGINE_*` names. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
+
+To load an existing Snipe-IT inventory, use the importer in ledgine-api against this stack's API.
