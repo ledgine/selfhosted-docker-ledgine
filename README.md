@@ -66,6 +66,6 @@ Then pull this version and start again.
 docker compose up -d --build
 ```
 
-The database user and name stay `cellarum` through `DB_USER` and `DB_NAME`, because they were fixed when the volume was first created. The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container itself still reads `CELLARUM_*` variables until the application adds `LEDGINE_*` names. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
+The database user and name stay `cellarum` through `DB_USER` and `DB_NAME`, because they were fixed when the volume was first created. The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container is given `LEDGINE_*` names; it still reads the earlier `CELLARUM_*` ones if an older image is used. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
 
 To load an existing Snipe-IT inventory, use the importer in ledgine-api against this stack's API.
