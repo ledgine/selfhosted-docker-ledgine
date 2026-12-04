@@ -17,7 +17,7 @@ cp .env.example .env
 Fill in `DB_PASSWORD` and `AUTH_SECRET`. For a first look without single sign-on, also set a bootstrap key, turn on key sign-in and load the demo domain. Make a key with:
 
 ```
-echo "cellar_$(openssl rand -hex 4)_$(openssl rand -hex 24)"
+echo "ledgine_$(openssl rand -hex 4)_$(openssl rand -hex 24)"
 ```
 
 and put it in `.env` with:
@@ -27,6 +27,9 @@ BOOTSTRAP_API_KEY=<the key>
 DEV_LOGIN=true
 SEED_DEMO=true
 ```
+
+Keep an existing bootstrap key when upgrading. If you pin an older API image that predates
+Ledgine key support, generate new bootstrap keys for that image with the `cellar_` prefix.
 
 Build and start everything:
 
