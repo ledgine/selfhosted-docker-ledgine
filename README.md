@@ -8,7 +8,7 @@ Until the images are published, Compose builds them from checkouts of `ledgine-a
 
 ## First run
 
-Copy the settings template:
+For a new installation, copy the settings template:
 
 ```
 cp .env.example .env
@@ -46,7 +46,7 @@ Fill in the `OIDC_*`, `ENTRA_*` and `LEDGINE_API_SCOPE` settings from your ident
 
 ## Data
 
-The database lives in the `db` volume, which Docker stores as `cellarum_db` unless `LEDGINE_DB_VOLUME` says otherwise. Back it up with:
+The first-run template names the database and user `ledgine` and the Docker volume `ledgine_db`. `LEDGINE_DB_VOLUME` selects the Docker volume mounted by the `db` service. Back up the database with:
 
 ```
 docker compose exec db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ledgine.sql
@@ -66,6 +66,8 @@ Then pull this version and start again.
 docker compose up -d --build
 ```
 
-The database user and name stay `cellarum` through `DB_USER` and `DB_NAME`, because they were fixed when the volume was first created. The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container is given `LEDGINE_*` names; it still reads the earlier `CELLARUM_*` ones if an older image is used. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
+Keep your existing `.env` when upgrading. If `DB_USER`, `DB_NAME`, and `LEDGINE_DB_VOLUME` were unset, Compose still resolves them to `cellarum`, `cellarum`, and `cellarum_db`. Preserve any explicit values you already use so Compose connects to the existing database and mounts its volume.
+
+The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container is given `LEDGINE_*` names; it still reads the earlier `CELLARUM_*` ones if an older image is used. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
 
 To load an existing Snipe-IT inventory, use the importer in ledgine-api against this stack's API.
