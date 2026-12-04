@@ -8,7 +8,7 @@ Until the images are published, Compose builds them from checkouts of `ledgine-a
 
 ## First run
 
-Copy the settings template:
+For a new installation, copy the settings template:
 
 ```
 cp .env.example .env
@@ -17,7 +17,7 @@ cp .env.example .env
 Fill in `DB_PASSWORD` and `AUTH_SECRET`. For a first look without single sign-on, also set a bootstrap key, turn on key sign-in and load the demo domain. Make a key with:
 
 ```
-echo "cellar_$(openssl rand -hex 4)_$(openssl rand -hex 24)"
+echo "ledgine_$(openssl rand -hex 4)_$(openssl rand -hex 24)"
 ```
 
 and put it in `.env` with:
@@ -27,6 +27,9 @@ BOOTSTRAP_API_KEY=<the key>
 DEV_LOGIN=true
 SEED_DEMO=true
 ```
+
+Keep an existing bootstrap key when upgrading. If you pin an older API image that predates
+Ledgine key support, generate new bootstrap keys for that image with the `cellar_` prefix.
 
 Build and start everything:
 
@@ -46,7 +49,7 @@ Fill in the `OIDC_*`, `ENTRA_*` and `LEDGINE_API_SCOPE` settings from your ident
 
 ## Data
 
-The database lives in the `db` volume, which Docker stores as `cellarum_db` unless `LEDGINE_DB_VOLUME` says otherwise. Back it up with:
+The first-run template names the database and user `ledgine` and the Docker volume `ledgine_db`. `LEDGINE_DB_VOLUME` selects the Docker volume mounted by the `db` service. Back up the database with:
 
 ```
 docker compose exec db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ledgine.sql
@@ -54,7 +57,23 @@ docker compose exec db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > ledg
 
 ## Upgrading from the Cellarum names
 
-The Compose project is now called `ledgine`, so its containers and network are recreated, while the data volume keeps its old name and is found again. Stop the old stack first, without removing volumes, so the old containers do not hold the ports.
+Keep your existing `.env` when upgrading. Before stopping the old stack, record the database
+volume from the existing checkout. Use your current Compose flags and environment, including
+any custom project name.
+
+```sh
+docker inspect --type container \
+  --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' \
+  "$(docker compose ps --all --quiet db)"
+```
+
+The original project used `cellarum_db` by default. If the command reports a different volume
+name, set `LEDGINE_DB_VOLUME` to that exact name in the environment used by the upgraded stack.
+Keep the database user and name already in use. Compose still uses `cellarum` for each one if
+those settings were omitted.
+
+The Compose project now defaults to `ledgine`. Stop the old stack from its existing checkout
+without removing volumes so the replacement containers can use the ports.
 
 ```
 docker compose down
@@ -66,6 +85,6 @@ Then pull this version and start again.
 docker compose up -d --build
 ```
 
-The database user and name stay `cellarum` through `DB_USER` and `DB_NAME`, because they were fixed when the volume was first created. The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container is given `LEDGINE_*` names; it still reads the earlier `CELLARUM_*` ones if an older image is used. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
+The `CELLARUM_*` settings (`CELLARUM_API_SRC`, `CELLARUM_WEB_SRC`, `CELLARUM_API_IMAGE`, `CELLARUM_WEB_IMAGE`, `CELLARUM_API_SCOPE`) still work when the `LEDGINE_*` ones are not set. The web container is given `LEDGINE_*` names; it still reads the earlier `CELLARUM_*` ones if an older image is used. If the images are still published as `cellarum-*`, set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to those names.
 
 To load an existing Snipe-IT inventory, use the importer in ledgine-api against this stack's API.
