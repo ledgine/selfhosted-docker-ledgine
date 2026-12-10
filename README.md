@@ -2,6 +2,12 @@
 
 [Repository wiki](wiki/README.md)
 
+**Part of [Ledgine](https://github.com/ledgine): one ledger for what you hold, one engine for what you run.** The whole Ledgine stack on one machine with Docker Compose: Postgres, the API and the web app.
+
+**Quick start.** Copy `.env.example` to `.env`, fill in the secrets, then `docker compose up -d --build`. [First run](#first-run) has the details.
+
+**Related repositories.** [API](https://github.com/ledgine/ledgine-api) · [Web app](https://github.com/ledgine/ledgine-app-web) · [MCP server](https://github.com/ledgine/ledgine-mcp) · [CLI](https://github.com/ledgine/ledgine-cli) · [Mac app](https://github.com/ledgine/ledgine-app-swift) · [Windows app](https://github.com/ledgine/ledgine-app-csharp) · [Azure Terraform](https://github.com/ledgine/terraform-azurerm-ledgine) · [AWS Terraform](https://github.com/ledgine/terraform-aws-ledgine) · [Organization profile and architecture](https://github.com/ledgine/.github)
+
 The whole Ledgine stack on one machine with Docker Compose: Postgres 16, the API and the web app. The API applies its migrations when it starts.
 
 Until the images are published, Compose builds them from checkouts of `ledgine-api` and `ledgine-app-web` next to this folder. Point `LEDGINE_API_SRC` and `LEDGINE_WEB_SRC` elsewhere if they live somewhere else, or set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to published images.
