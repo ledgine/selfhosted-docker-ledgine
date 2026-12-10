@@ -6,6 +6,16 @@ The whole Ledgine stack on one machine with Docker Compose: Postgres 16, the API
 
 Until the images are published, Compose builds them from checkouts of `ledgine-api` and `ledgine-app-web` next to this folder. Point `LEDGINE_API_SRC` and `LEDGINE_WEB_SRC` elsewhere if they live somewhere else, or set `LEDGINE_API_IMAGE` and `LEDGINE_WEB_IMAGE` to published images.
 
+## Local demo in one command
+
+For a local look with the fictional Northwind estate loaded, run:
+
+```
+./dev-up.sh
+```
+
+It clones the API and web checkouts next to this folder if they are missing, writes a `.env` with fresh secrets and a bootstrap key, builds and starts the stack, loads the demo estate when the database is empty, and prints the web address, the key and the environment lines for the CLI and MCP server. Open the web app at `http://localhost:3000`, not `127.0.0.1`, which the app treats as another host. It uses the `desktop-linux` Docker context when the active one points at another machine. Running it again keeps the data.
+
 ## First run
 
 For a new installation, copy the settings template:
